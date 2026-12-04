@@ -1,0 +1,32 @@
+digraph linked_list {
+    rankdir=TB;
+    node [shape=box, fontname=Helvetica, fontsize=10];
+    edge [fontname=Helvetica, fontsize=9];
+    n1 [label="n1 = alloc Node(1)"];
+    n2 [label="d1 = newDestructor(free n1)"];
+    n1 -> n2;
+    n3 [label="n2 = alloc Node(2)"];
+    n2 -> n3;
+    n4 [label="d2 = newDestructor(free n2)"];
+    n3 -> n4;
+    n5 [label="n3 = alloc Node(3)"];
+    n4 -> n5;
+    n6 [label="d3 = newDestructor(free n3)"];
+    n5 -> n6;
+    n7 [label="n1.next = n2"];
+    n6 -> n7;
+    n8 [label="n2.prev = n1"];
+    n7 -> n8;
+    n9 [label="n2.next = n3"];
+    n8 -> n9;
+    n10 [label="n3.prev = n2"];
+    n9 -> n10;
+    n11 [label="print n1.value, n2.value, n3.value"];
+    n10 -> n11;
+    n12 [label="free d3", style=filled, fillcolor="#ffcccc"];
+    n11 -> n12;
+    n13 [label="free d2", style=filled, fillcolor="#ffcccc"];
+    n12 -> n13;
+    n14 [label="free d1", style=filled, fillcolor="#ffcccc"];
+    n13 -> n14;
+}

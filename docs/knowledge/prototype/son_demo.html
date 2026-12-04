@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sea-of-Nodes free insertion — demo</title>
+<style>body{font-family:Helvetica,Arial,sans-serif;max-width:1200px;
+margin:2em auto;padding:0 1em}pre{background:#f4f4f4;padding:1em;
+overflow-x:auto}h1{font-size:1.5em}h2{margin-top:2em}</style>
+</head><body>
+<h1>Sea-of-Nodes free insertion — demo for Cliff Click</h1>
+<p>An explicit free-insertion pass on a Sea of Nodes graph. The pass
+answers one question on the control-flow automaton — <i>can
+<code>use</code> still be called from here?</i> (CPAchecker exploration
++ backward may/must analysis) — and splices a <b>Free</b> node
+(inputs <code>[ctrl, mem, ptr(New)]</code>, outputs
+<code>[ctrl, mem]</code>, red) into the control chain and the memory
+chain at the first point where the answer is no. At a shared frontier
+the frees run in reverse creation order (LIFO). Black edges are
+control, blue dashed are memory, green dotted are data/ptr.</p>
+<p>Built in Python because this VM has no Java toolchain and no
+<code>dot</code>, so the Java chapter-33 code cannot be built or tested
+here. The DOT files in this directory are for Cliff's visualizer.
+Next step: port this pass into Simple chapter 33, after Allocation2 —
+Allocation2's points-to facts in, lifetime proof + Free nodes out.</p>
+<h2>cab / bac</h2>
+<div style='overflow-x:auto'><svg xmlns="http://www.w3.org/2000/svg" width="2656" height="188" viewBox="0 0 2656 188" role="img" aria-label="cab / bac — after free insertion">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222"/></marker></defs>
+<text x="16" y="24" font-family="Helvetica" font-size="16" font-weight="bold">cab / bac — after free insertion</text>
+<line x1="152" y1="63" x2="256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="152" y1="63" x2="256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="952" y1="63" x2="1056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="952" y1="63" x2="1056" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1152" y1="63" x2="1256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="1256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="1256" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1352" y1="63" x2="1456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1352" y1="63" x2="1456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="1456" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1552" y1="63" x2="1656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1552" y1="63" x2="1656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1752" y1="63" x2="1856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1752" y1="63" x2="1856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1157" y1="135" x2="1256" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="1256" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1352" y1="135" x2="1456" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1352" y1="135" x2="1456" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="1456" y2="135" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1552" y1="135" x2="1656" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1552" y1="135" x2="1656" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="1656" y2="135" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1752" y1="135" x2="1856" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1752" y1="135" x2="1856" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="1856" y2="135" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1952" y1="135" x2="2056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1952" y1="135" x2="2056" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="2056" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="2152" y1="63" x2="2256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2152" y1="63" x2="2256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1952" y1="63" x2="2456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2352" y1="63" x2="2456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="56" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Start</text>
+<rect x="256" y="44" width="220" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="366" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">a = newDestructor(print &quot;a&quot;)</text>
+<rect x="456" y="44" width="220" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="566" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">b = newDestructor(print &quot;b&quot;)</text>
+<rect x="656" y="44" width="122" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="717" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">c = input Bool</text>
+<rect x="856" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="904" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">if c</text>
+<rect x="1056" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">CProj true</text>
+<rect x="1056" y="116" width="101" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1106" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">CProj false</text>
+<rect x="1256" y="44" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="1304" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free b</text>
+<rect x="1456" y="44" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="1504" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free a</text>
+<rect x="1656" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1704" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">print &quot;c&quot;</text>
+<rect x="1856" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1904" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Return</text>
+<rect x="1256" y="116" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1304" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">print &quot;c&quot;</text>
+<rect x="1456" y="116" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1504" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">use a</text>
+<rect x="1656" y="116" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="1704" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free a</text>
+<rect x="1856" y="116" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1904" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">use b</text>
+<rect x="2056" y="44" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="2104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free b</text>
+<rect x="2256" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2304" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Return</text>
+<rect x="2456" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2504" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Stop</text>
+<text x="16" y="180" font-family="Helvetica" font-size="12" fill="#555">black = ctrl, blue dashed = mem, green dotted = data/ptr; red = Free</text>
+</svg></div>
+<h3>Transformed source (free calls inserted)</h3>
+<pre>a = newDestructor(print &quot;a&quot;)
+b = newDestructor(print &quot;b&quot;)
+c = input Bool
+if c:
+  free b
+  free a
+  print &quot;c&quot;
+  exit
+else:
+  print &quot;c&quot;
+  use a
+  free a
+  use b
+  free b
+  exit</pre>
+<h3>Run outputs</h3>
+<pre>inputs=[True]: ['b', 'a', 'c']  (no leak)</pre>
+<pre>inputs=[False]: ['c', 'a', 'b']  (no leak)</pre>
+<h2>doubly-linked list</h2>
+<div style='overflow-x:auto'><svg xmlns="http://www.w3.org/2000/svg" width="3456" height="116" viewBox="0 0 3456 116" role="img" aria-label="doubly-linked list — after free insertion">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222"/></marker></defs>
+<text x="16" y="24" font-family="Helvetica" font-size="16" font-weight="bold">doubly-linked list — after free insertion</text>
+<line x1="152" y1="63" x2="256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="152" y1="63" x2="256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="406" y1="63" x2="456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="406" y1="63" x2="456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="669" y1="63" x2="656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="669" y1="63" x2="656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1069" y1="63" x2="1056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1069" y1="63" x2="1056" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1206" y1="63" x2="1256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1206" y1="63" x2="1256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1469" y1="63" x2="1456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1469" y1="63" x2="1456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="406" y1="63" x2="1456" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="1456" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1564" y1="63" x2="1656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1564" y1="63" x2="1656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="1656" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="406" y1="63" x2="1656" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1764" y1="63" x2="1856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1764" y1="63" x2="1856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="1856" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1206" y1="63" x2="1856" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1964" y1="63" x2="2056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1964" y1="63" x2="2056" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1206" y1="63" x2="2056" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="2056" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="2164" y1="63" x2="2256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2164" y1="63" x2="2256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="406" y1="63" x2="2256" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="806" y1="63" x2="2256" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1206" y1="63" x2="2256" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="2518" y1="63" x2="2456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2518" y1="63" x2="2456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1469" y1="63" x2="2456" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="2564" y1="63" x2="2656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2564" y1="63" x2="2656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1069" y1="63" x2="2656" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="2764" y1="63" x2="2856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2764" y1="63" x2="2856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="669" y1="63" x2="2856" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="2964" y1="63" x2="3056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2964" y1="63" x2="3056" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="3152" y1="63" x2="3256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="56" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Start</text>
+<rect x="256" y="44" width="150" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="331" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n1 = alloc Node(1)</text>
+<rect x="456" y="44" width="213" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="562" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">d1 = newDestructor(free n1)</text>
+<rect x="656" y="44" width="150" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="731" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n2 = alloc Node(2)</text>
+<rect x="856" y="44" width="213" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="962" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">d2 = newDestructor(free n2)</text>
+<rect x="1056" y="44" width="150" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1131" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n3 = alloc Node(3)</text>
+<rect x="1256" y="44" width="213" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1362" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">d3 = newDestructor(free n3)</text>
+<rect x="1456" y="44" width="108" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1510" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n1.next = n2</text>
+<rect x="1656" y="44" width="108" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1710" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n2.prev = n1</text>
+<rect x="1856" y="44" width="108" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1910" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n2.next = n3</text>
+<rect x="2056" y="44" width="108" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2110" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">n3.prev = n2</text>
+<rect x="2256" y="44" width="262" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2387" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">print n1.value, n2.value, n3.value</text>
+<rect x="2456" y="44" width="108" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="2510" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free Node(3)</text>
+<rect x="2656" y="44" width="108" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="2710" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free Node(2)</text>
+<rect x="2856" y="44" width="108" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="2910" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free Node(1)</text>
+<rect x="3056" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="3104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Return</text>
+<rect x="3256" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="3304" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Stop</text>
+<text x="16" y="108" font-family="Helvetica" font-size="12" fill="#555">black = ctrl, blue dashed = mem, green dotted = data/ptr; red = Free</text>
+</svg></div>
+<h3>Transformed source (free calls inserted)</h3>
+<pre>n1 = alloc Node(1)
+d1 = newDestructor(free n1)
+n2 = alloc Node(2)
+d2 = newDestructor(free n2)
+n3 = alloc Node(3)
+d3 = newDestructor(free n3)
+n1.next = n2
+n2.prev = n1
+n2.next = n3
+n3.prev = n2
+print n1.value, n2.value, n3.value
+free d3
+free d2
+free d1</pre>
+<h3>Run outputs</h3>
+<pre>inputs=[]: ['1', '2', '3', 'free Node(3)', 'free Node(2)', 'free Node(1)']  (no leak)</pre>
+<h2>join after an if (Region + MemPhi)</h2>
+<div style='overflow-x:auto'><svg xmlns="http://www.w3.org/2000/svg" width="3056" height="188" viewBox="0 0 3056 188" role="img" aria-label="join after an if (Region + MemPhi) — after free insertion">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#222"/></marker></defs>
+<text x="16" y="24" font-family="Helvetica" font-size="16" font-weight="bold">join after an if (Region + MemPhi) — after free insertion</text>
+<line x1="152" y1="63" x2="256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="152" y1="63" x2="256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="952" y1="63" x2="1056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="952" y1="63" x2="1056" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1152" y1="63" x2="1256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="1256" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="1256" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1352" y1="63" x2="1456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1352" y1="63" x2="1456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="1456" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1552" y1="63" x2="1656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1552" y1="63" x2="1656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1157" y1="135" x2="1256" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="778" y1="63" x2="1256" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="1352" y1="135" x2="1456" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1352" y1="135" x2="1456" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="1456" y2="135" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1552" y1="135" x2="1656" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1552" y1="135" x2="1656" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="476" y1="63" x2="1656" y2="135" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1752" y1="135" x2="1856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1752" y1="135" x2="1856" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="1856" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1952" y1="63" x2="2056" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1952" y1="63" x2="2056" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="676" y1="63" x2="2056" y2="63" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="2,3" marker-end="url(#arr)"/>
+<line x1="1752" y1="63" x2="2256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2152" y1="63" x2="2256" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2352" y1="63" x2="2456" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="1752" y1="63" x2="2456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="2152" y1="63" x2="2456" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="2352" y1="63" x2="2456" y2="135" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2552" y1="63" x2="2456" y2="135" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="2552" y1="135" x2="2656" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="2552" y1="135" x2="2656" y2="63" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<line x1="2752" y1="63" x2="2856" y2="63" stroke="#222222" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="56" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Start</text>
+<rect x="256" y="44" width="220" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="366" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">a = newDestructor(print &quot;a&quot;)</text>
+<rect x="456" y="44" width="220" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="566" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">b = newDestructor(print &quot;b&quot;)</text>
+<rect x="656" y="44" width="122" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="717" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">c = input Bool</text>
+<rect x="856" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="904" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">if c</text>
+<rect x="1056" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">CProj true</text>
+<rect x="1056" y="116" width="101" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1106" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">CProj false</text>
+<rect x="1256" y="44" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="1304" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free b</text>
+<rect x="1456" y="44" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="1504" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free a</text>
+<rect x="1656" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1704" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">print &quot;c&quot;</text>
+<rect x="1256" y="116" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1304" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">print &quot;c&quot;</text>
+<rect x="1456" y="116" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1504" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">use a</text>
+<rect x="1656" y="116" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="1704" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free a</text>
+<rect x="1856" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="1904" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">use b</text>
+<rect x="2056" y="44" width="96" height="38" rx="6" fill="#f8d7da" stroke="#dc2626" stroke-width="2.5"/><text x="2104" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">free b</text>
+<rect x="2256" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2304" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Region</text>
+<rect x="2456" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2504" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">MemPhi</text>
+<rect x="2456" y="116" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2504" y="140" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">print &quot;d&quot;</text>
+<rect x="2656" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2704" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Return</text>
+<rect x="2856" y="44" width="96" height="38" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/><text x="2904" y="68" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">Stop</text>
+<text x="16" y="180" font-family="Helvetica" font-size="12" fill="#555">black = ctrl, blue dashed = mem, green dotted = data/ptr; red = Free</text>
+</svg></div>
+<h3>Transformed source (free calls inserted)</h3>
+<pre>a = newDestructor(print &quot;a&quot;)
+b = newDestructor(print &quot;b&quot;)
+c = input Bool
+if c:
+  free b
+  free a
+  print &quot;c&quot;
+else:
+  print &quot;c&quot;
+  use a
+  free a
+  use b
+  free b
+print &quot;d&quot;</pre>
+<h3>Run outputs</h3>
+<pre>inputs=[True]: ['b', 'a', 'c', 'd']  (no leak)</pre>
+<pre>inputs=[False]: ['c', 'a', 'b', 'd']  (no leak)</pre>
+
+</body></html>

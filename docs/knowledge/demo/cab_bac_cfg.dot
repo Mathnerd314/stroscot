@@ -1,0 +1,32 @@
+digraph cab_bac {
+    rankdir=TB;
+    node [shape=box, fontname=Helvetica, fontsize=10];
+    edge [fontname=Helvetica, fontsize=9];
+    n1 [label="a = newDestructor(print \"a\")"];
+    n2 [label="b = newDestructor(print \"b\")"];
+    n1 -> n2;
+    n3 [label="c = input Bool"];
+    n2 -> n3;
+    n4 [label="if c?"];
+    n3 -> n4;
+    n5 [label="free b", style=filled, fillcolor="#ffcccc"];
+    n4 -> n5;
+    n6 [label="free a", style=filled, fillcolor="#ffcccc"];
+    n5 -> n6;
+    n7 [label="print \"c\""];
+    n6 -> n7;
+    n8 [label="exit", style=filled, fillcolor="#cce5ff"];
+    n7 -> n8;
+    n9 [label="print \"c\""];
+    n4 -> n9;
+    n10 [label="use a"];
+    n9 -> n10;
+    n11 [label="free a", style=filled, fillcolor="#ffcccc"];
+    n10 -> n11;
+    n12 [label="use b"];
+    n11 -> n12;
+    n13 [label="free b", style=filled, fillcolor="#ffcccc"];
+    n12 -> n13;
+    n14 [label="exit", style=filled, fillcolor="#cce5ff"];
+    n13 -> n14;
+}
