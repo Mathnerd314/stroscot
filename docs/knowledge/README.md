@@ -38,7 +38,7 @@ Canonical sources already in this repo — do not duplicate them here:
 
 ## What is seeded (working DB, Dec 3, 21:41)
 
-- 25 sources, 32 passages, 55 claims, 19 decisions, 11 spec clauses, 6 tests, 43 tasks, 1 evidence, 5 applicability bridges.
+- 27 sources, 32 passages, 57 claims, 19 decisions, 11 spec clauses, 6 tests, 43 tasks, 1 evidence, 5 applicability bridges.
 - Decisions: "finalizer, not destructor" and "self-still_using is prohibited" (load-bearing).
 - Tests: `cab`/`bac` conformance, self-ban rejection, frontier algorithmic (harness TBD), soundness (harness TBD).
 - Open gap: cleanup throwing mid-frontier → owned by `exceptions.md`.

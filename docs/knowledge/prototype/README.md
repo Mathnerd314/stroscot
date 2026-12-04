@@ -53,6 +53,33 @@ idea. Open question before porting: which chapter is the right base,
 and whether Simple has the heap / struct features a linked-list demo
 needs.
 
+### Chapter 33 — the interesting branch
+
+The interesting chapter is the work-in-progress `ch33_wip` branch
+(head `ddab8b8`, Dec 3, 2026, "restructure parsing vs loading").
+It has a 1,249-line automatic-memory-management survey
+(`docs/automatic-memory-management-survey.md`) with an agreed base
+design (2026-11-17: inferred regions, borrowing, allocation-destination
+inference, `new T(args)` infers placement, `new(destination) T(args)`
+selects a region), and a current implementation, Allocation2, that
+runs after Opto and computes allocation-site points-to sets, reference
+field relationships, escapes, and incoming field counts — but does
+*not* yet prove ownership, choose frame lifetimes, lower a storage
+policy, or implement recycling. The earlier allocation planner and
+deletion checker were removed in the Nov 28–30 Allocation2 redo.
+
+That gap is exactly what the destructor / CPA analysis would fill:
+Allocation2 gives the points-to facts; the CPA analysis would give
+the lifetime proof (could / will `use` be called again?) that
+authorizes reclamation. Implementing on his branch is an option,
+not yet decided — the branch is moving fast, and a separate pass on
+top of Allocation2's facts may be safer than landing inside a WIP
+redesign.
+
+One more convergence: the survey says to compare candidates using
+deliberately troublesome programs, including "a returned tree, a
+doubly linked graph" — the same doubly-linked demo this toy uses.
+
 ## What it is not
 
 A toy, not a compiler. No loops, no functions, no heap aliasing
