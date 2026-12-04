@@ -38,6 +38,21 @@ Run: `python3 destructor_toy.py` (stdlib only, no dependencies).
    borrow checker: nodes are plain values, links go both ways, and
    the destructor analysis inserts the frees.
 
+## Next: Cliff Click's Simple
+
+The obvious next language is Cliff Click's Simple
+([SeaOfNodes/Simple](https://github.com/SeaOfNodes/Simple)) — a small,
+strongly-typed imperative language with control flow, built as a
+Sea-of-Nodes compiler tutorial (Java repo most complete, 24 chapters:
+control flow ch. 5, loops ch. 7–8, memory ch. 10). That is the
+baseline this needs: an imperative language with control flow, nothing
+more. And if Cliff is interested in implementing the destructor
+analysis in Simple, he will solve the problems Allan knows are in
+this toy — the hard parts are the compiler ones, not the analysis
+idea. Open question before porting: which chapter is the right base,
+and whether Simple has the heap / struct features a linked-list demo
+needs.
+
 ## What it is not
 
 A toy, not a compiler. No loops, no functions, no heap aliasing
