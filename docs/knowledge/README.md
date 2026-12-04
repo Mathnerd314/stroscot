@@ -17,7 +17,7 @@ This folder is the knowledge DB for Stroscot, in the repo proper. The SQLite DB 
 
 Build the DB locally with:
 ```
-python3 -c "import sqlite3; c=sqlite3.connect('stroscot-knowledge.db'); c.executescript(open('schema-v0.1.sql').read()); c.executescript(open('seed-finalizer.sql').read()); c.executescript(open('seed-breadth-2026-12-03.sql').read()); c.executescript(open('seed-finalizer-quotes-2026-12-03.sql').read()); c.commit()"
+python3 -c "import sqlite3; c=sqlite3.connect('stroscot-knowledge.db'); c.executescript(open('schema-v0.1.sql').read()); c.executescript(open('seed-finalizer.sql').read()); c.executescript(open('seed-breadth-2026-12-03.sql').read()); c.executescript(open('seed-finalizer-quotes-2026-12-03.sql').read()); c.commit()" plus seed-finalizer-addenda-2026-12-03.sql and seed-cpachecker-2026-12-03.sql
 ```
 Note: the Rust early-drops clarification and the micro-mitten / ASAP-automata critique were added to the working DB after the last seed file — they need a seed file of their own before the next rebuild, or they will be lost on rebuild. See `stroscot-knowledge.db` in the working copy for the current state.
 
@@ -38,7 +38,7 @@ Canonical sources already in this repo — do not duplicate them here:
 
 ## What is seeded (working DB, Dec 3, 21:41)
 
-- 23 sources, 31 passages, 53 claims, 19 decisions, 11 spec clauses, 6 tests, 41 tasks, 1 evidence, 5 applicability bridges.
+- 24 sources, 31 passages, 54 claims, 19 decisions, 11 spec clauses, 6 tests, 42 tasks, 1 evidence, 5 applicability bridges.
 - Decisions: "finalizer, not destructor" and "self-still_using is prohibited" (load-bearing).
 - Tests: `cab`/`bac` conformance, self-ban rejection, frontier algorithmic (harness TBD), soundness (harness TBD).
 - Open gap: cleanup throwing mid-frontier → owned by `exceptions.md`.
